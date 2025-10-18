@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Solomon Transit{% endblock %}
+
+{% block styles %}
+<style>
+    .register-container {
+        max-width: 500px;
+        margin: 5rem auto;
+        padding: 2rem;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .register-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    .register-header h1 {
+        color: #2c3e50;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    .register-header h2 {
+        color: #3498db;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+    .divider {
+        border-top: 2px solid #3498db;
+        margin: 1.5rem 0;
+    }
+    .form-label {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    .form-control {
+        padding: 0.75rem;
+        margin-bottom: 1rem;
+    }
+    .btn-register {
+        background-color: #3498db;
+        color: white;
+        font-weight: 600;
+        padding: 0.75rem;
+        width: 100%;
+        border: none;
+        border-radius: 4px;
+        transition: background-color 0.3s;
+    }
+    .btn-register:hover {
+        background-color: #2980b9;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="register-container">
+        <div class="register-header">
+            <h1>WELCOME TO SOLOMON TRANSIT</h1>
+            <h2>Create Your Account</h2>
+            <div class="divider"></div>
+        </div>
+
+        <form method="POST" action="{{ url_for('register') }}" id="register-form">
+            <div class="mb-3">
+                <label for="register-name" class="form-label">Full Name</label>
+                <input type="text" class="form-control" id="register-name" name="name" 
+                       placeholder="Faynold Kabolo" required minlength="3">
+                <div class="form-text">Your full name (minimum 3 characters)</div>
+                <div class="invalid-feedback">Please provide your full name</div>
+            </div>
+            <div class="mb-3">
+                <label for="register-email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="register-email" name="email" 
+                       placeholder="faynold2023@gmail.com" required
+                       pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$">
+                <div class="form-text">We'll use this for account communication</div>
+                <div class="invalid-feedback">Please provide a valid email address</div>
+            </div>
+            <div class="mb-3">
+                <label for="register-password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="register-password" name="password" 
+                       placeholder="Create a strong password" required minlength="8">
+                <div class="form-text">Minimum 8 characters. Include numbers and special characters</div>
+                <div class="invalid-feedback">Password must be at least 8 characters</div>
+            </div>
+            <div class="mb-3">
+                <label for="register-phone" class="form-label">Phone Number</label>
+                <input type="tel" class="form-control" id="register-phone" name="phone" 
+                       placeholder="2925834" required pattern="[0-9]{7,15}">
+                <div class="form-text">Your phone number (digits only, 7-15 characters)</div>
+                <div class="invalid-feedback">Please provide a valid phone number</div>
+            </div>
+            <div class="d-grid">
+                <button type="submit" class="btn btn-register">Register</button>
+            </div>
+        </form>
+
+        <div class="mt-3 text-center">
+            <p>Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // Handle registration form submission
+    $('#register-form').on('submit', function(e) {
+        e.preventDefault();
+        const form = this;
+        const submitBtn = $(this).find('button[type="submit"]');
+        
+        if (!form.checkValidity()) {
+            form.classList.add('was-validated');
+            return;
+        }
+
+        // Disable button during submission
+        submitBtn.prop('disabled', true).html(`
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            Registering...
+        `);
+
+        const formData = {
+            name: $('#register-name').val().trim(),
+            email: $('#register-email').val().trim().toLowerCase(),
+            password: $('#register-password').val(),
+            phone: $('#register-phone').val().trim()
+        };
+
+        $.ajax({
+            url: $(form).attr('action'),
+            type: 'POST',
+            data: formData,
+            success: function(response) {
+                if (response.redirect) {
+                    window.location.href = response.redirect;
+                } else {
+                    $('#register-message').html(`
+                        <div class="alert alert-success">
+                            ${response.success}
+                        </div>
+                    `);
+                    form.reset();
+                    form.classList.remove('was-validated');
+                }
+            },
+            error: function(xhr) {
+                let errorMsg = 'Registration failed. Please try again.';
+                if (xhr.responseJSON && xhr.responseJSON.error) {
+                    errorMsg = xhr.responseJSON.error;
+                }
+                $('#register-message').html(`
+                    <div class="alert alert-danger">
+                        ${errorMsg}
+                    </div>
+                `);
+            },
+            complete: function() {
+                submitBtn.prop('disabled', false).text('Register');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

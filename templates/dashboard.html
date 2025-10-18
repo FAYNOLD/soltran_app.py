@@ -1,0 +1,2160 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block styles %}
+<style>
+    :root {
+        --primary-color: #6c63ff;
+        --primary-dark: #5753d4;
+        --gradient-start: #6c63ff;
+        --gradient-end: #ff6b95;
+        --success-color: #4caf50;
+        --warning-color: #ff9800;
+        --info-color: #2196f3;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        --card-shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.12);
+        --accent-color: #ff6b95;
+        --accent-light: #ffd6e0;
+    }
+    
+    .dashboard-container {
+        padding: 2rem 0;
+        background: linear-gradient(135deg, #f8faff 0%, #f0f4ff 100%);
+        min-height: 100vh;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Animated background elements */
+    .dashboard-container::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -100px;
+        width: 300px;
+        height: 300px;
+        background: linear-gradient(135deg, rgba(108, 99, 255, 0.1) 0%, rgba(255, 107, 149, 0.1) 100%);
+        border-radius: 50%;
+        z-index: 0;
+    }
+    
+    .dashboard-container::after {
+        content: '';
+        position: absolute;
+        bottom: -150px;
+        left: -150px;
+        width: 400px;
+        height: 400px;
+        background: linear-gradient(135deg, rgba(255, 107, 149, 0.05) 0%, rgba(108, 99, 255, 0.05) 100%);
+        border-radius: 50%;
+        z-index: 0;
+    }
+    
+    .dashboard-header {
+        background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+        border-radius: 20px;
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--card-shadow);
+        color: white;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+    
+    .dashboard-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+    }
+    
+    .dashboard-header::after {
+        content: '';
+        position: absolute;
+        bottom: -30%;
+        left: -5%;
+        width: 200px;
+        height: 200px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
+    }
+    
+    .dashboard-header h2 {
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        position: relative;
+        z-index: 1;
+        font-size: 2.2rem;
+    }
+    
+    .dashboard-header p {
+        opacity: 0.9;
+        position: relative;
+        z-index: 1;
+        font-size: 1.1rem;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .stats-card {
+        background: white;
+        border-radius: 18px;
+        padding: 1.8rem;
+        box-shadow: var(--card-shadow);
+        transition: all 0.4s ease;
+        border: none;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+    
+    .stats-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--card-shadow-hover);
+    }
+    
+    .stats-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.2rem;
+        color: white;
+        font-size: 1.8rem;
+        box-shadow: 0 8px 20px rgba(108, 99, 255, 0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .stats-card:hover .stats-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+    
+    .stats-number {
+        font-size: 2.4rem;
+        font-weight: 800;
+        color: var(--primary-dark);
+        margin-bottom: 0.25rem;
+        background: linear-gradient(135deg, var(--primary-dark), var(--accent-color));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .stats-label {
+        color: #6c757d;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+    
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 2rem;
+        position: relative;
+        z-index: 1;
+        align-items: start;
+    }
+    
+    .profile-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: var(--card-shadow);
+        transition: all 0.4s ease;
+        border: none;
+        overflow: hidden;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .profile-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--card-shadow-hover);
+    }
+    
+    .profile-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    }
+    
+    .profile-avatar {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.2rem;
+        color: white;
+        font-size: 2.2rem;
+        box-shadow: 0 8px 20px rgba(108, 99, 255, 0.3);
+        border: 4px solid white;
+        position: relative;
+    }
+    
+    .profile-avatar::after {
+        content: '';
+        position: absolute;
+        top: -4px;
+        left: -4px;
+        right: -4px;
+        bottom: -4px;
+        border-radius: 50%;
+        border: 2px solid var(--accent-light);
+        z-index: -1;
+    }
+    
+    .profile-card .card-body {
+        padding: 1.8rem;
+    }
+    
+    .booking-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: var(--card-shadow);
+        transition: all 0.4s ease;
+        border: none;
+        overflow: hidden;
+        position: relative;
+        z-index: 1;
+        margin-bottom: 2rem;
+    }
+    
+    .booking-card:hover {
+        box-shadow: var(--card-shadow-hover);
+    }
+    
+    .card-header {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)) !important;
+        color: white;
+        padding: 1.5rem 1.8rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .card-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100px;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        transform: skewX(-20deg);
+        animation: shimmer 3s infinite;
+    }
+    
+    @keyframes shimmer {
+        0% { transform: translateX(-150px) skewX(-20deg); }
+        50% { transform: translateX(150px) skewX(-20deg); }
+        100% { transform: translateX(-150px) skewX(-20deg); }
+    }
+    
+    .card-header h4 {
+        margin-bottom: 0;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 12px;
+        padding: 0.85rem 1.2rem;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s;
+        font-size: 1rem;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.25rem rgba(108, 99, 255, 0.15);
+        transform: translateY(-2px);
+    }
+    
+    /* Availability Results Styling */
+    #availability-results {
+        width: 100%;
+    }
+    
+    .availability-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+    }
+    
+    .room-card {
+        border: none;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.4s ease;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+    
+    .room-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    }
+    
+    .room-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+    }
+    
+    .room-image {
+        height: 200px;
+        object-fit: cover;
+        width: 100%;
+        transition: all 0.4s ease;
+    }
+    
+    .room-card:hover .room-image {
+        transform: scale(1.05);
+    }
+    
+    .room-card .card-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 1.5rem;
+    }
+    
+    .room-card .card-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+    }
+    
+    .room-features {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 1.5rem 0;
+        flex: 1;
+    }
+    
+    .room-features li {
+        margin-bottom: 0.5rem;
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+    }
+    
+    .room-features li i {
+        color: var(--primary-color);
+        margin-right: 0.5rem;
+        font-size: 1.1rem;
+        width: 20px;
+        text-align: center;
+    }
+    
+    .room-card .card-footer {
+        background: transparent;
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+        padding: 1.5rem;
+    }
+    
+    .btn-book {
+        background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+        border: none;
+        border-radius: 12px;
+        padding: 0.85rem 1.8rem;
+        font-weight: 600;
+        transition: all 0.3s;
+        color: white;
+        font-size: 1rem;
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+    }
+    
+    .btn-book::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: all 0.5s;
+    }
+    
+    .btn-book:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(108, 99, 255, 0.3);
+        color: white;
+    }
+    
+    .btn-book:hover::before {
+        left: 100%;
+    }
+    
+    .table th {
+        border-top: none;
+        font-weight: 700;
+        color: #4a5568;
+        background-color: #f8f9fa;
+        padding: 1.2rem;
+        font-size: 0.95rem;
+    }
+    
+    .table td {
+        padding: 1.2rem;
+        vertical-align: middle;
+        font-size: 0.95rem;
+    }
+    
+    .badge {
+        padding: 0.6em 0.9em;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+    
+    .action-btn {
+        padding: 0.4rem 1rem;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    
+    .action-btn:hover {
+        transform: translateY(-2px);
+    }
+    
+    .section-title {
+        position: relative;
+        padding-bottom: 0.75rem;
+        margin-bottom: 1.5rem;
+        font-weight: 700;
+        font-size: 1.4rem;
+    }
+    
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 60px;
+        height: 4px;
+        background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+        border-radius: 4px;
+    }
+    
+    /* Modern animations */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .animate-fade-in {
+        animation: fadeIn 0.6s ease forwards;
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    
+    .pulse {
+        animation: pulse 2s infinite;
+    }
+    
+    /* Notifications */
+    .notifications-sidebar {
+        position: sticky;
+        top: 1rem;
+    }
+    
+    .notification-item {
+        border-left: 4px solid;
+        transition: all 0.3s ease;
+        margin: 0;
+        padding: 1rem;
+        border-radius: 0 12px 12px 0;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .notification-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(108, 99, 255, 0.03) 0%, rgba(255, 107, 149, 0.03) 100%);
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    
+    .notification-item:hover::before {
+        opacity: 1;
+    }
+    
+    .notification-ready {
+        border-left-color: var(--success-color);
+    }
+    
+    .notification-confirmed {
+        border-left-color: var(--info-color);
+    }
+    
+    .notification-item:hover {
+        transform: translateX(5px);
+    }
+    
+    .notification-badge {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 10px;
+    }
+    
+    .badge-ready {
+        background-color: var(--success-color);
+        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+    }
+    
+    .badge-confirmed {
+        background-color: var(--info-color);
+        box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.2);
+    }
+    
+    .notification-time {
+        font-size: 0.8rem;
+        color: #6c757d;
+        font-weight: 500;
+    }
+    
+    .notification-content {
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+    
+    .notification-room {
+        font-weight: 700;
+        color: #495057;
+    }
+    
+    .notification-checkin {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+    
+    .empty-notifications {
+        opacity: 0.7;
+        padding: 2rem 1rem;
+    }
+    
+    /* Scrollbar styling */
+    #notifications-container::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    #notifications-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    #notifications-container::-webkit-scrollbar-thumb {
+        background: var(--primary-color);
+        border-radius: 10px;
+    }
+    
+    #notifications-container::-webkit-scrollbar-thumb:hover {
+        background: var(--primary-dark);
+    }
+    
+    /* Responsive */
+    @media (max-width: 1200px) {
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .availability-grid {
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .dashboard-header {
+            padding: 1.8rem;
+        }
+        
+        .dashboard-header h2 {
+            font-size: 1.8rem;
+        }
+        
+        .availability-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    /* Custom elements */
+    .welcome-badge {
+        background: rgba(255, 255, 255, 0.25);
+        border-radius: 20px;
+        padding: 0.4rem 1rem;
+        font-size: 0.85rem;
+        display: inline-block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        backdrop-filter: blur(5px);
+    }
+    
+    .quick-actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1.2rem;
+    }
+    
+    .quick-action-btn {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 12px;
+        padding: 0.6rem;
+        color: white;
+        text-align: center;
+        transition: all 0.3s;
+        font-size: 0.9rem;
+        font-weight: 500;
+        backdrop-filter: blur(5px);
+    }
+    
+    .quick-action-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-3px);
+        color: white;
+    }
+    
+    .status-indicator {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 8px;
+        box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+    }
+    
+    .status-active {
+        background-color: var(--success-color);
+    }
+    
+    .status-pending {
+        background-color: var(--warning-color);
+    }
+    
+    /* Floating elements */
+    .floating-element {
+        position: absolute;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, rgba(108, 99, 255, 0.1) 0%, rgba(255, 107, 149, 0.1) 100%);
+        z-index: 0;
+        animation: float 6s ease-in-out infinite;
+    }
+    
+    .floating-element:nth-child(1) {
+        top: 10%;
+        left: 5%;
+        width: 80px;
+        height: 80px;
+        animation-delay: 0s;
+    }
+    
+    .floating-element:nth-child(2) {
+        top: 60%;
+        right: 8%;
+        width: 120px;
+        height: 120px;
+        animation-delay: 2s;
+    }
+    
+    .floating-element:nth-child(3) {
+        bottom: 15%;
+        left: 10%;
+        width: 60px;
+        height: 60px;
+        animation-delay: 4s;
+    }
+    
+    @keyframes float {
+        0% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(5deg); }
+        100% { transform: translateY(0) rotate(0deg); }
+    }
+    
+    /* Decorative accents */
+    .accent-line {
+        height: 3px;
+        background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+        margin: 1.5rem 0;
+        border-radius: 3px;
+    }
+    
+    .accent-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent-color);
+        display: inline-block;
+        margin: 0 5px;
+    }
+    
+    /* Form alignment fixes */
+    .form-check-inline {
+        margin-right: 1.5rem;
+    }
+    
+    .form-check-label {
+        display: flex;
+        align-items: center;
+    }
+    
+    /* Alert styling for availability results */
+    .alert {
+        border-radius: 12px;
+        border: none;
+        padding: 1.25rem 1.5rem;
+    }
+    
+    .alert-info {
+        background: linear-gradient(135deg, rgba(33, 150, 243, 0.1) 0%, rgba(33, 150, 243, 0.05) 100%);
+        border-left: 4px solid var(--info-color);
+        color: #0c5460;
+    }
+    
+    .alert-success {
+        background: linear-gradient(135deg, rgba(76, 175, 80, 0.1) 0%, rgba(76, 175, 80, 0.05) 100%);
+        border-left: 4px solid var(--success-color);
+        color: #155724;
+    }
+    
+    .alert-danger {
+        background: linear-gradient(135deg, rgba(220, 53, 69, 0.1) 0%, rgba(220, 53, 69, 0.05) 100%);
+        border-left: 4px solid #dc3545;
+        color: #721c24;
+    }
+
+    /* Modal enhancements */
+    .modal-content {
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+        color: white;
+        border-radius: 20px 20px 0 0;
+        border: none;
+    }
+
+    .modal-header .btn-close {
+        filter: invert(1);
+    }
+
+    .modal-body {
+        padding: 2rem;
+    }
+
+    .bg-light {
+        background: linear-gradient(135deg, #5b4be7 0%, #e746cf 100%) !important;
+        border-radius: 12px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Floating background elements -->
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    
+    <!-- Welcome Header -->
+    <div class="dashboard-header animate-fade-in">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <span class="welcome-badge">Welcome Back</span>
+                <h2>Hello, {{ user.name }}! 👋</h2>
+                <p>Here's your accommodation overview and recent activity.</p>
+                
+
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="profile-avatar pulse">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats-grid">
+        <div class="stats-card animate-fade-in">
+            <div class="stats-icon">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+            <div class="stats-number">{{ bookings|length }}</div>
+            <div class="stats-label">Total Bookings</div>
+        </div>
+        
+        <div class="stats-card animate-fade-in" style="animation-delay: 0.1s;">
+            <div class="stats-icon">
+                <i class="bi bi-building"></i>
+            </div>
+            <div class="stats-number">
+                {% set active_bookings = bookings|selectattr('status', 'equalto', 'confirmed')|list %}
+                {{ active_bookings|length }}
+            </div>
+            <div class="stats-label">Active Stays</div>
+        </div>
+        
+        <div class="stats-card animate-fade-in" style="animation-delay: 0.2s;">
+            <div class="stats-icon">
+                <i class="bi bi-credit-card"></i>
+            </div>
+            <div class="stats-number">
+                {% set paid_bookings = bookings|selectattr('payment_status', 'equalto', 'paid')|list %}
+                {{ paid_bookings|length }}
+            </div>
+            <div class="stats-label">Payments Completed</div>
+        </div>
+        
+        <div class="stats-card animate-fade-in" style="animation-delay: 0.3s;">
+            <div class="stats-icon">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div class="stats-number">
+                {% set pending_payments = bookings|selectattr('payment_status', 'equalto', 'pending')|list %}
+                {{ pending_payments|length }}
+            </div>
+            <div class="stats-label">Pending Payments</div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Left Column: Profile and Notifications -->
+        <div class="sidebar-column">
+            <!-- Profile Card -->
+            <div class="card profile-card shadow mb-4">
+                <div class="card-body text-center">
+                    <div class="profile-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <h4 class="card-title mb-1">{{ user.name }}</h4>
+                    <p class="text-muted mb-3">Registered Member</p>
+                    
+                    <div class="d-grid gap-2 mb-3">
+                        <button class="btn btn-outline-primary edit-profile-btn">
+                            <i class="bi bi-pencil me-2"></i>Edit Profile
+                        </button>
+                    </div>
+                    
+                    <div class="accent-line"></div>
+                    
+                    <div class="list-group list-group-flush text-start">
+                        <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
+                            <span><i class="bi bi-envelope me-2 text-primary"></i> Email</span>
+                            <span class="text-muted">{{ user.email }}</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
+                            <span><i class="bi bi-telephone me-2 text-primary"></i> Phone</span>
+                            <span class="text-muted">{{ user.phone or 'Not provided' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications Card -->
+            <div class="card shadow border-0 notifications-sidebar">
+                <div class="card-header py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-bell me-2"></i>Notifications
+                        </h5>
+                        <span class="badge bg-primary" id="notification-count">0</span>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div id="notifications-container" style="max-height: 300px; overflow-y: auto;">
+                        <!-- Sample notifications based on your screenshot -->
+                        <div class="notification-item notification-confirmed">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <div class="d-flex align-items-center">
+                                    <span class="notification-badge badge-confirmed mt-1"></span>
+                                    <span class="notification-room">✅ Booking confirmed</span>
+                                </div>
+                                <small class="notification-time">Just now</small>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="notification-checkin d-block">
+                                        <i class="bi bi-calendar2-event me-1"></i>Room 303 • 2026-01-01
+                                    </small>
+                                    <small class="text-muted d-block mt-1">
+                                        <i class="bi bi-credit-card me-1"></i>Monthly booking
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    <button class="btn btn-sm mark-read p-0 border-0" 
+                                            data-booking="22"
+                                            title="Mark as read"
+                                            style="font-size: 0.6rem; color: #6c757d; background: none;">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Main Content -->
+        <div class="main-content">
+            <!-- Booking Form Card -->
+            <div class="card booking-card shadow">
+                <div class="card-header py-3">
+                    <h4 class="card-title mb-0">
+                        <i class="bi bi-calendar-plus me-2"></i> Book a Room
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form id="booking-form" class="needs-validation" novalidate>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="check_in" class="form-label fw-semibold">Check-in Date</label>
+                                <input type="date" class="form-control" id="check_in" required>
+                                <div class="invalid-feedback">Please select a check-in date</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="check_out" class="form-label fw-semibold">Check-out Date</label>
+                                <input type="date" class="form-control" id="check_out" required>
+                                <div class="invalid-feedback">Please select a check-out date</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="room_type" class="form-label fw-semibold">Room Type</label>
+                            <select class="form-select" id="room_type" required>
+                                <option value="" selected disabled>Select room type</option>
+                                <option value="Shared Room">Shared Room</option>
+                                <option value="Self-Contained Unit">Self-Contained Unit</option>
+                                <option value="Single Room">Single Room</option>
+                            </select>
+                            <div class="invalid-feedback">Please select a room type</div>
+                        </div>
+
+                        <!-- Booking Type Selection -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Booking Type</label>
+                            <div class="d-flex flex-wrap">
+                                <div class="form-check me-4 mb-2">
+                                    <input class="form-check-input" type="radio" name="booking_type" id="daily_booking" value="daily" checked>
+                                    <label class="form-check-label" for="daily_booking">
+                                        <span class="accent-dot"></span> Daily Rate
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="booking_type" id="monthly_booking" value="monthly">
+                                    <label class="form-check-label" for="monthly_booking">
+                                        <span class="accent-dot"></span> Monthly Rate
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="button" class="btn btn-primary py-2" id="check-availability">
+                                <i class="bi bi-search me-2"></i> Check Availability
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Availability Results Container -->
+                    <div id="availability-results" class="mt-4"></div>
+                </div>
+            </div>
+
+            <!-- Existing Bookings Card -->
+            <div class="card booking-card shadow">
+                <div class="card-header py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="card-title mb-0">
+                            <i class="bi bi-calendar-check me-2"></i> My Bookings
+                        </h4>
+                        <span class="badge bg-primary">{{ bookings|length }}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if bookings %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Room</th>
+                                    <th>Type</th>
+                                    <th>Booking Type</th>
+                                    <th>Check-in</th>
+                                    <th>Check-out</th>
+                                    <th>Status</th>
+                                    <th>Payment</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Sample bookings from your screenshot -->
+                                <tr>
+                                    <td><strong>#22</strong></td>
+                                    <td>303</td>
+                                    <td>Single Room</td>
+                                    <td>
+                                        <span class="badge bg-info">📅 Monthly</span>
+                                    </td>
+                                    <td>2026-01-01</td>
+                                    <td>2026-01-31</td>
+                                    <td>
+                                        <span class="badge bg-success">
+                                            <span class="status-indicator status-active"></span>
+                                            Confirmed
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">Paid</span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary action-btn view-booking-btn">
+                                            <i class="bi bi-eye me-1"></i> View
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#21</strong></td>
+                                    <td>102</td>
+                                    <td>Shared Room</td>
+                                    <td>
+                                        <span class="badge bg-info">📅 Monthly</span>
+                                    </td>
+                                    <td>2025-12-01</td>
+                                    <td>2025-12-31</td>
+                                    <td>
+                                        <span class="badge bg-success">
+                                            <span class="status-indicator status-active"></span>
+                                            Confirmed
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('payment', booking_id=21) }}" class="btn btn-sm btn-primary action-btn">
+                                            <i class="bi bi-credit-card me-1"></i> Pay Now
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary action-btn view-booking-btn">
+                                            <i class="bi bi-eye me-1"></i> View
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#15</strong></td>
+                                    <td>302</td>
+                                    <td>Single Room</td>
+                                    <td>
+                                        <span class="badge bg-info">📅 Monthly</span>
+                                    </td>
+                                    <td>2025-10-01</td>
+                                    <td>2025-10-31</td>
+                                    <td>
+                                        <span class="badge bg-success">
+                                            <span class="status-indicator status-active"></span>
+                                            Confirmed
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">Paid</span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary action-btn view-booking-btn">
+                                            <i class="bi bi-eye me-1"></i> View
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#16</strong></td>
+                                    <td>101</td>
+                                    <td>Shared Room</td>
+                                    <td>
+                                        <span class="badge bg-info">📅 Monthly</span>
+                                    </td>
+                                    <td>2025-10-01</td>
+                                    <td>2025-10-31</td>
+                                    <td>
+                                        <span class="badge bg-success">
+                                            <span class="status-indicator status-active"></span>
+                                            Confirmed
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">Paid</span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary action-btn view-booking-btn">
+                                            <i class="bi bi-eye me-1"></i> View
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+                        <h5 class="mt-3 text-muted">No bookings yet</h5>
+                        <p class="text-muted">Start by booking your first room</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Edit Profile Functionality
+function setupEditProfile() {
+    $('.edit-profile-btn').on('click', function(e) {
+        e.preventDefault();
+        openEditProfileModal();
+    });
+}
+
+function openEditProfileModal() {
+    // Create modal for editing profile
+    const modalHtml = `
+    <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editProfileModalLabel">Edit Profile</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="edit-profile-form">
+                        <div class="mb-3">
+                            <label for="edit-name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="edit-name" value="{{ user.name }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit-email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="edit-email" value="{{ user.email }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit-phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="edit-phone" value="{{ user.phone or '' }}">
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit-password" class="form-label">New Password (leave blank to keep current)</label>
+                            <input type="password" class="form-control" id="edit-password" placeholder="Enter new password">
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit-confirm-password" class="form-label">Confirm New Password</label>
+                            <input type="password" class="form-control" id="edit-confirm-password" placeholder="Confirm new password">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="save-profile-btn">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    `;
+    
+    // Add modal to page if not already present
+    if ($('#editProfileModal').length === 0) {
+        $('body').append(modalHtml);
+    }
+    
+    // Show modal
+    const editProfileModal = new bootstrap.Modal(document.getElementById('editProfileModal'));
+    editProfileModal.show();
+    
+    // Set up save button handler
+    $('#save-profile-btn').off('click').on('click', saveProfileChanges);
+}
+
+function saveProfileChanges() {
+    const name = $('#edit-name').val().trim();
+    const email = $('#edit-email').val().trim();
+    const phone = $('#edit-phone').val().trim();
+    const password = $('#edit-password').val();
+    const confirmPassword = $('#edit-confirm-password').val();
+    
+    // Validation
+    if (!name || !email) {
+        showAlert('Please fill in all required fields', 'danger');
+        return;
+    }
+    
+    if (password && password !== confirmPassword) {
+        showAlert('Passwords do not match', 'danger');
+        return;
+    }
+    
+    if (password && password.length < 8) {
+        showAlert('Password must be at least 8 characters long', 'danger');
+        return;
+    }
+    
+    // Prepare data
+    const formData = {
+        name: name,
+        email: email,
+        phone: phone
+    };
+    
+    if (password) {
+        formData.password = password;
+    }
+    
+    // Show loading state
+    const saveBtn = $('#save-profile-btn');
+    saveBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status"></span> Saving...');
+    
+    // Send AJAX request
+    $.ajax({
+        url: '/update_profile',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(formData),
+        success: function(response) {
+            showAlert('Profile updated successfully!', 'success');
+            
+            // Update the profile card display
+            $('.card-title.mb-1').text(name);
+            $('.list-group-item:contains("Email") span.text-muted').text(email);
+            $('.list-group-item:contains("Phone") span.text-muted').text(phone || 'Not provided');
+            
+            // Close modal
+            bootstrap.Modal.getInstance(document.getElementById('editProfileModal')).hide();
+        },
+        error: function(xhr) {
+            const errorMessage = xhr.responseJSON?.error || 'Failed to update profile';
+            showAlert(errorMessage, 'danger');
+        },
+        complete: function() {
+            saveBtn.prop('disabled', false).text('Save Changes');
+        }
+    });
+}
+
+// View Booking Details Functionality
+function setupViewBooking() {
+    // Delegate event handler for dynamically created view buttons
+    $(document).on('click', '.view-booking-btn', function(e) {
+        e.preventDefault();
+        const bookingId = $(this).closest('tr').find('td:first-child strong').text().replace('#', '');
+        openBookingDetailsModal(bookingId);
+    });
+}
+
+function openBookingDetailsModal(bookingId) {
+    // Show loading state
+    const modalHtml = `
+    <div class="modal fade" id="bookingDetailsModal" tabindex="-1" aria-labelledby="bookingDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="bookingDetailsModalLabel">Booking Details #${bookingId}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Loading booking details...</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="print-booking-btn" style="display: none;">
+                        <i class="bi bi-printer me-1"></i> Print
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    `;
+    
+    // Add modal to page if not already present
+    if ($('#bookingDetailsModal').length === 0) {
+        $('body').append(modalHtml);
+    } else {
+        // Update modal title for new booking
+        $('#bookingDetailsModalLabel').text(`Booking Details #${bookingId}`);
+    }
+    
+    // Show modal
+    const bookingModal = new bootstrap.Modal(document.getElementById('bookingDetailsModal'));
+    bookingModal.show();
+    
+    // Load booking details
+    loadBookingDetails(bookingId);
+}
+
+function loadBookingDetails(bookingId) {
+    $.ajax({
+        url: `/booking_details/${bookingId}`,
+        type: 'GET',
+        success: function(booking) {
+            displayBookingDetails(booking);
+        },
+        error: function(xhr) {
+            const errorMessage = xhr.responseJSON?.error || 'Failed to load booking details';
+            $('#bookingDetailsModal .modal-body').html(`
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i> ${errorMessage}
+                </div>
+            `);
+        }
+    });
+}
+
+function displayBookingDetails(booking) {
+    const modalBody = $('#bookingDetailsModal .modal-body');
+    const printBtn = $('#print-booking-btn');
+    
+    const detailsHtml = `
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card border-0 bg-light mb-3">
+                <div class="card-body">
+                    <h6 class="card-title text-primary mb-3">
+                        <i class="bi bi-info-circle me-2"></i>Booking Information
+                    </h6>
+                    <div class="row mb-2">
+                        <div class="col-5 fw-semibold">Booking ID:</div>
+                        <div class="col-7">#${booking.booking_id}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-5 fw-semibold">Room:</div>
+                        <div class="col-7">${booking.room_number} - ${booking.room_type}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-5 fw-semibold">Booking Type:</div>
+                        <div class="col-7">
+                            <span class="badge bg-info">${booking.booking_type === 'monthly' ? '📅 Monthly' : '📅 Daily'}</span>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-5 fw-semibold">Status:</div>
+                        <div class="col-7">
+                            <span class="badge bg-${getStatusBadgeColor(booking.status)}">
+                                ${booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card border-0 bg-light mb-3">
+                <div class="card-body">
+                    <h6 class="card-title text-primary mb-3">
+                        <i class="bi bi-calendar-event me-2"></i>Dates
+                    </h6>
+                    <div class="row mb-2">
+                        <div class="col-5 fw-semibold">Check-in:</div>
+                        <div class="col-7">${formatDate(booking.check_in)}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-5 fw-semibold">Check-out:</div>
+                        <div class="col-7">${formatDate(booking.check_out)}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-5 fw-semibold">Duration:</div>
+                        <div class="col-7">${calculateDuration(booking.check_in, booking.check_out, booking.booking_type)}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card border-0 bg-light mb-3">
+                <div class="card-body">
+                    <h6 class="card-title text-primary mb-3">
+                        <i class="bi bi-credit-card me-2"></i>Payment Information
+                    </h6>
+                    <div class="row mb-2">
+                        <div class="col-5 fw-semibold">Payment Status:</div>
+                        <div class="col-7">
+                            <span class="badge bg-${getPaymentBadgeColor(booking.payment_status)}">
+                                ${booking.payment_status.charAt(0).toUpperCase() + booking.payment_status.slice(1)}
+                            </span>
+                        </div>
+                    </div>
+                    ${booking.amount ? `
+                    <div class="row mb-2">
+                        <div class="col-5 fw-semibold">Amount:</div>
+                        <div class="col-7">$${parseFloat(booking.amount).toFixed(2)}</div>
+                    </div>
+                    ` : ''}
+                    ${booking.payment_method ? `
+                    <div class="row mb-2">
+                        <div class="col-5 fw-semibold">Payment Method:</div>
+                        <div class="col-7">${formatPaymentMethod(booking.payment_method)}</div>
+                    </div>
+                    ` : ''}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card border-0 bg-light mb-3">
+                <div class="card-body">
+                    <h6 class="card-title text-primary mb-3">
+                        <i class="bi bi-clock-history me-2"></i>Timeline
+                    </h6>
+                    <div class="row mb-2">
+                        <div class="col-5 fw-semibold">Booked On:</div>
+                        <div class="col-7">${formatDateTime(booking.created_at)}</div>
+                    </div>
+                    ${booking.updated_at && booking.updated_at !== booking.created_at ? `
+                    <div class="row mb-2">
+                        <div class="col-5 fw-semibold">Last Updated:</div>
+                        <div class="col-7">${formatDateTime(booking.updated_at)}</div>
+                    </div>
+                    ` : ''}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    ${getBookingActions(booking)}
+    `;
+    
+    modalBody.html(detailsHtml);
+    printBtn.show();
+    
+    // Set up print functionality
+    printBtn.off('click').on('click', function() {
+        printBookingDetails(booking);
+    });
+}
+
+// Helper functions
+function getStatusBadgeColor(status) {
+    const colors = {
+        'confirmed': 'success',
+        'pending': 'warning',
+        'cancelled': 'danger',
+        'completed': 'info'
+    };
+    return colors[status] || 'secondary';
+}
+
+function getPaymentBadgeColor(paymentStatus) {
+    const colors = {
+        'paid': 'success',
+        'pending': 'warning',
+        'refunded': 'info',
+        'failed': 'danger'
+    };
+    return colors[paymentStatus] || 'secondary';
+}
+
+function formatDate(dateString) {
+    return new Date(dateString).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+}
+
+function formatDateTime(dateTimeString) {
+    return new Date(dateTimeString).toLocaleString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+
+function calculateDuration(checkIn, checkOut, bookingType) {
+    const start = new Date(checkIn);
+    const end = new Date(checkOut);
+    
+    if (bookingType === 'monthly') {
+        const months = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
+        return `${months} month(s)`;
+    } else {
+        const nights = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+        return `${nights} night(s)`;
+    }
+}
+
+function formatPaymentMethod(method) {
+    const methods = {
+        'cash': '💵 Cash',
+        'credit_card': '💳 Credit Card',
+        'bank_transfer': '🏦 Bank Transfer',
+        'mpaisa': '📱 M-Paisa'
+    };
+    return methods[method] || method;
+}
+
+function getBookingActions(booking) {
+    let actions = '';
+    
+    if (booking.payment_status === 'pending') {
+        actions += `
+        <div class="alert alert-warning mt-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Payment pending. Complete your payment to secure your booking.
+                </div>
+                <a href="/payment/${booking.booking_id}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-credit-card me-1"></i> Pay Now
+                </a>
+            </div>
+        </div>
+        `;
+    }
+    
+    if (booking.status === 'confirmed' && new Date(booking.check_in) > new Date()) {
+        actions += `
+        <div class="d-grid gap-2 mt-3">
+            <button class="btn btn-outline-danger" onclick="cancelBooking(${booking.booking_id})">
+                <i class="bi bi-x-circle me-1"></i> Cancel Booking
+            </button>
+        </div>
+        `;
+    }
+    
+    return actions;
+}
+
+function printBookingDetails(booking) {
+    const printWindow = window.open('', '_blank');
+    const printContent = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Booking Receipt #${booking.booking_id}</title>
+        <style>
+            body { font-family: Arial, sans-serif; margin: 20px; }
+            .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 10px; }
+            .section { margin-bottom: 20px; }
+            .row { display: flex; margin-bottom: 5px; }
+            .label { font-weight: bold; width: 150px; }
+            .footer { margin-top: 30px; text-align: center; font-size: 12px; color: #666; }
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <h1>Solomon Transit</h1>
+            <h2>Booking Receipt</h2>
+        </div>
+        
+        <div class="section">
+            <h3>Booking Information</h3>
+            <div class="row"><div class="label">Booking ID:</div><div>#${booking.booking_id}</div></div>
+            <div class="row"><div class="label">Room:</div><div>${booking.room_number} - ${booking.room_type}</div></div>
+            <div class="row"><div class="label">Booking Type:</div><div>${booking.booking_type}</div></div>
+            <div class="row"><div class="label">Status:</div><div>${booking.status}</div></div>
+        </div>
+        
+        <div class="section">
+            <h3>Dates</h3>
+            <div class="row"><div class="label">Check-in:</div><div>${formatDate(booking.check_in)}</div></div>
+            <div class="row"><div class="label">Check-out:</div><div>${formatDate(booking.check_out)}</div></div>
+            <div class="row"><div class="label">Duration:</div><div>${calculateDuration(booking.check_in, booking.check_out, booking.booking_type)}</div></div>
+        </div>
+        
+        <div class="section">
+            <h3>Payment Information</h3>
+            <div class="row"><div class="label">Payment Status:</div><div>${booking.payment_status}</div></div>
+            ${booking.amount ? `<div class="row"><div class="label">Amount:</div><div>$${parseFloat(booking.amount).toFixed(2)}</div></div>` : ''}
+            ${booking.payment_method ? `<div class="row"><div class="label">Payment Method:</div><div>${booking.payment_method}</div></div>` : ''}
+        </div>
+        
+        <div class="footer">
+            <p>Generated on ${new Date().toLocaleString()}</p>
+            <p>Thank you for choosing Solomon Transit!</p>
+        </div>
+    </body>
+    </html>
+    `;
+    
+    printWindow.document.write(printContent);
+    printWindow.document.close();
+    printWindow.print();
+}
+
+function cancelBooking(bookingId) {
+    if (confirm('Are you sure you want to cancel this booking?')) {
+        $.ajax({
+            url: `/cancel_booking/${bookingId}`,
+            type: 'POST',
+            success: function(response) {
+                showAlert('Booking cancelled successfully!', 'success');
+                bootstrap.Modal.getInstance(document.getElementById('bookingDetailsModal')).hide();
+                // Refresh the bookings table
+                location.reload();
+            },
+            error: function(xhr) {
+                const errorMessage = xhr.responseJSON?.error || 'Failed to cancel booking';
+                showAlert(errorMessage, 'danger');
+            }
+        });
+    }
+}
+
+function showAlert(message, type) {
+    const alertHtml = `
+    <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    `;
+    
+    // Remove any existing alerts
+    $('.alert').remove();
+    
+    // Add new alert at the top of the dashboard
+    $('.dashboard-container').prepend(alertHtml);
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        $('.alert').alert('close');
+    }, 5000);
+}
+
+// Notification System Functions
+function loadNotifications() {
+    // Sample notifications data based on your screenshot
+    const notifications = [
+        {
+            type: 'booking_confirmation',
+            booking_id: 22,
+            room_number: '303',
+            check_in: '2026-01-01',
+            booking_type: 'monthly',
+            timestamp: new Date().toISOString()
+        }
+    ];
+    
+    updateNotificationDisplay(notifications);
+}
+
+function updateNotificationDisplay(notifications) {
+    const container = $('#notifications-container');
+    const countBadge = $('#notification-count');
+    
+    countBadge.text(notifications.length);
+    
+    if (notifications.length === 0) {
+        container.html(`
+            <div class="text-center py-4 empty-notifications">
+                <i class="bi bi-bell text-muted" style="font-size: 2rem;"></i>
+                <p class="mt-2 text-muted">No new notifications</p>
+            </div>
+        `);
+        return;
+    }
+    
+    let html = '';
+    notifications.forEach(notification => {
+        let statusClass, badgeClass, icon, message;
+        
+        // Determine notification type and styling
+        if (notification.type === 'booking_confirmation') {
+            statusClass = 'notification-confirmed';
+            badgeClass = 'badge-confirmed';
+            icon = '✅';
+            message = `Booking #${notification.booking_id} confirmed`;
+        } else if (notification.status === 'ready') {
+            statusClass = 'notification-ready';
+            badgeClass = 'badge-ready';
+            icon = '🔑';
+            message = 'Room ready for check-in';
+        } else if (notification.status === 'confirmed') {
+            statusClass = 'notification-confirmed';
+            badgeClass = 'badge-confirmed';
+            icon = '✅';
+            message = 'Booking confirmed';
+        } else {
+            statusClass = 'notification-confirmed';
+            badgeClass = 'badge-confirmed';
+            icon = 'ℹ️';
+            message = notification.message || 'Notification';
+        }
+        
+        html += `
+        <div class="notification-item ${statusClass}">
+            <div class="d-flex justify-content-between align-items-start mb-1">
+                <div class="d-flex align-items-center">
+                    <span class="notification-badge ${badgeClass} mt-1"></span>
+                    <span class="notification-room">${icon} ${message}</span>
+                </div>
+                <small class="notification-time">${formatNotificationTime(notification.timestamp || notification.confirmed_at)}</small>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="notification-checkin d-block">
+                        <i class="bi bi-calendar2-event me-1"></i>Room ${notification.room_number} • ${notification.check_in}
+                    </small>
+                    ${notification.days_until_checkin <= 1 ? `
+                    <small class="text-success d-block mt-1">
+                        <i class="bi bi-key me-1"></i>
+                        ${notification.days_until_checkin === 0 ? 'Check-in today!' : 'Check-in tomorrow!'}
+                    </small>
+                    ` : ''}
+                    ${notification.booking_type ? `
+                    <small class="text-muted d-block mt-1">
+                        <i class="bi bi-credit-card me-1"></i>
+                        ${notification.booking_type === 'monthly' ? 'Monthly booking' : 'Daily booking'}
+                    </small>
+                    ` : ''}
+                </div>
+                <div class="text-end">
+                    <button class="btn btn-sm mark-read p-0 border-0" 
+                            data-booking="${notification.booking_id}"
+                            title="Mark as read"
+                            style="font-size: 0.6rem; color: #6c757d; background: none;">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>`;
+    });
+    
+    container.html(html);
+    
+    // Add click handlers for mark-as-read buttons
+    $('.mark-read').click(function() {
+        const bookingId = $(this).data('booking');
+        markNotificationAsRead(bookingId, $(this).closest('.notification-item'));
+    });
+}
+
+function formatNotificationTime(timestamp) {
+    if (!timestamp) return 'Just now';
+    
+    const now = new Date();
+    const notificationTime = new Date(timestamp);
+    const diffMs = now - notificationTime;
+    const diffMins = Math.floor(diffMs / (1000 * 60));
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffHours < 24) return `${diffHours}h ago`;
+    if (diffDays < 7) return `${diffDays}d ago`;
+    
+    return notificationTime.toLocaleDateString();
+}
+
+function markNotificationAsRead(bookingId, notificationElement) {
+    $.ajax({
+        url: `/mark_notification_read/${bookingId}`,
+        type: 'POST',
+        success: function() {
+            notificationElement.slideUp(300, function() {
+                $(this).remove();
+                // Update notification count
+                const currentCount = parseInt($('#notification-count').text());
+                $('#notification-count').text(currentCount - 1);
+                
+                // If no notifications left, show empty state
+                if (currentCount - 1 === 0) {
+                    $('#notifications-container').html(`
+                        <div class="text-center py-4 empty-notifications">
+                            <i class="bi bi-bell text-muted" style="font-size: 2rem;"></i>
+                            <p class="mt-2 text-muted">No new notifications</p>
+                        </div>
+                    `);
+                }
+            });
+        },
+        error: function() {
+            alert('Failed to mark notification as read');
+        }
+    });
+}
+
+// Show temporary success notification
+function showBookingConfirmation(bookingData) {
+    const notification = {
+        type: 'booking_confirmation',
+        booking_id: bookingData.booking_id,
+        room_number: bookingData.room_number,
+        check_in: bookingData.check_in,
+        booking_type: bookingData.booking_type,
+        timestamp: new Date().toISOString()
+    };
+    
+    // Add to notifications container temporarily
+    const container = $('#notifications-container');
+    const currentHtml = container.html();
+    
+    let statusClass = 'notification-confirmed';
+    let badgeClass = 'badge-confirmed';
+    let icon = '✅';
+    
+    const newNotificationHtml = `
+    <div class="notification-item ${statusClass} animate-fade-in">
+        <div class="d-flex justify-content-between align-items-start mb-1">
+            <div class="d-flex align-items-center">
+                <span class="notification-badge ${badgeClass} mt-1"></span>
+                <span class="notification-room">${icon} Booking #${notification.booking_id} confirmed</span>
+            </div>
+            <small class="notification-time">Just now</small>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <small class="notification-checkin d-block">
+                    <i class="bi bi-calendar2-event me-1"></i>Room ${notification.room_number} • ${notification.check_in}
+                </small>
+                <small class="text-success d-block mt-1">
+                    <i class="bi bi-check-circle me-1"></i>Successfully booked!
+                </small>
+                <small class="text-muted d-block mt-1">
+                    <i class="bi bi-credit-card me-1"></i>
+                    ${notification.booking_type === 'monthly' ? 'Monthly booking' : 'Daily booking'}
+                </small>
+            </div>
+            <div class="text-end">
+                <button class="btn btn-sm mark-read p-0 border-0" 
+                        data-booking="${notification.booking_id}"
+                        title="Mark as read"
+                        style="font-size: 0.6rem; color: #6c757d; background: none;">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+    </div>`;
+    
+    // Prepend new notification
+    if (currentHtml.includes('No notifications')) {
+        container.html(newNotificationHtml);
+    } else {
+        container.prepend(newNotificationHtml);
+    }
+    
+    // Update notification count
+    const currentCount = parseInt($('#notification-count').text()) || 0;
+    $('#notification-count').text(currentCount + 1);
+    
+    // Auto-remove after 10 seconds
+    setTimeout(() => {
+        const newNotification = container.find('.notification-item').first();
+        if (newNotification.length) {
+            markNotificationAsRead(notification.booking_id, newNotification);
+        }
+    }, 10000);
+}
+
+// Auto-refresh notifications every 30 seconds
+setInterval(loadNotifications, 30000);
+
+// Room type to image mapping
+const roomImages = {
+    'Shared Room': '/static/images/shared_room.jpg',
+    'Self-Contained Unit': '/static/images/self_contained.jfif',
+    'Single Room': '/static/images/single_room.jfif'
+};
+
+// Initialize dashboard functionality
+$(document).ready(function() {
+    // Load notifications
+    loadNotifications();
+    
+    // Initialize new functionality
+    setupEditProfile();
+    setupViewBooking();
+    
+    // Set default dates
+    const today = new Date().toISOString().split('T')[0];
+    $('#check_in').val(today);
+    
+    // Set min date for check-out to tomorrow
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    $('#check_out').attr('min', tomorrow.toISOString().split('T')[0]);
+    
+    // Form validation
+    $('#booking-form').on('submit', function(e) {
+        e.preventDefault();
+    });
+    
+    // Check availability button click handler
+    $('#check-availability').click(function() {
+        const form = $('#booking-form')[0];
+        if (!form.checkValidity()) {
+            form.classList.add('was-validated');
+            return;
+        }
+        
+        const btn = $(this);
+        btn.prop('disabled', true).html(`
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            Checking Availability...
+        `);
+        
+        const formData = {
+            check_in: $('#check_in').val(),
+            check_out: $('#check_out').val(),
+            room_type: $('#room_type').val(),
+            booking_type: $('input[name="booking_type"]:checked').val()
+        };
+        
+        $.ajax({
+            url: '/check_availability',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            success: function(data) {
+                displayAvailabilityResults(data);
+            },
+            error: function(xhr) {
+                $('#availability-results').html(`
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i> 
+                        ${xhr.responseJSON?.error || 'Failed to check availability. Please try again.'}
+                    </div>
+                `);
+            },
+            complete: function() {
+                btn.prop('disabled', false).html('<i class="bi bi-search me-2"></i> Check Availability');
+            }
+        });
+    });
+    
+    function displayAvailabilityResults(data) {
+        const resultsContainer = $('#availability-results');
+        
+        if (data.length > 0) {
+            let html = '<h5 class="mb-3">Available Rooms</h5>';
+            html += '<div class="availability-grid">';
+            
+            data.forEach(room => {
+                const bookingType = $('input[name="booking_type"]:checked').val();
+                const price = bookingType === 'monthly' ? room.monthly_rate : room.price;
+                const priceLabel = bookingType === 'monthly' ? 'month' : 'night';
+                
+                html += `
+                <div class="card room-card">
+                    <img src="${roomImages[room.room_type] || '/static/images/default_room.jpg'}" 
+                         class="card-img-top room-image" 
+                         alt="${room.room_type}">
+                    <div class="card-body">
+                        <h5 class="card-title">Room ${room.room_number} - ${room.room_type}</h5>
+                        <ul class="room-features">
+                            <li><i class="bi bi-people"></i> Capacity: ${room.capacity} guests</li>
+                            <li><i class="bi bi-cash"></i> $${price}/${priceLabel}</li>
+                            <li><i class="bi bi-calendar"></i> Booking Type: ${bookingType === 'monthly' ? 'Monthly' : 'Daily'}</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn btn-book" 
+                                data-room="${room.room_id}"
+                                data-room-number="${room.room_number}"
+                                data-booking-type="${bookingType}">
+                            <i class="bi bi-bookmark-plus"></i> Book Now ($${price}/${priceLabel})
+                        </button>
+                    </div>
+                </div>`;
+            });
+            
+            html += '</div>';
+            resultsContainer.html(html);
+            
+            // Handle book now button click
+            $('.btn-book').click(function() {
+                const roomId = $(this).data('room');
+                const roomNumber = $(this).data('room-number');
+                const bookingType = $(this).data('booking-type');
+                bookRoom(roomId, roomNumber, bookingType);
+            });
+        } else {
+            resultsContainer.html(`
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> 
+                    No rooms available for the selected dates. Please try different dates.
+                </div>
+            `);
+        }
+    }
+    
+    function bookRoom(roomId, roomNumber, bookingType) {
+        const checkInDate = $('#check_in').val();
+        const checkOutDate = $('#check_out').val();
+        
+        if (!checkInDate || !checkOutDate) {
+            alert('Please select both check-in and check-out dates');
+            return;
+        }
+        
+        const bookBtn = $(`.btn-book[data-room="${roomId}"]`);
+        bookBtn.prop('disabled', true).html(`
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            Processing...
+        `);
+        
+        const formData = {
+            room_id: roomId,
+            check_in: checkInDate,
+            check_out: checkOutDate,
+            booking_type: bookingType
+        };
+        
+        $.ajax({
+            url: '/book',
+            type: 'POST',
+            data: formData,
+            success: function(response) {
+                if (response.redirect) {
+                    // Show confirmation notification before redirecting
+                    showBookingConfirmation({
+                        booking_id: response.booking_id || 'NEW',
+                        room_number: roomNumber,
+                        check_in: checkInDate,
+                        booking_type: bookingType
+                    });
+                    
+                    setTimeout(() => {
+                        window.location.href = response.redirect;
+                    }, 2000);
+                } else {
+                    // Show confirmation notification
+                    showBookingConfirmation({
+                        booking_id: response.booking_id || 'NEW',
+                        room_number: roomNumber,
+                        check_in: checkInDate,
+                        booking_type: bookingType
+                    });
+                    
+                    $('#availability-results').prepend(`
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i> ${response.success}
+                        </div>
+                    `);
+                    
+                    // Disable all book buttons after successful booking
+                    $('.btn-book').prop('disabled', true);
+                    
+                    // Reload the page after 3 seconds to show the new booking
+                    setTimeout(() => {
+                        location.reload();
+                    }, 3000);
+                }
+            },
+            error: function(xhr) {
+                $('#availability-results').prepend(`
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i> 
+                        ${xhr.responseJSON?.error || 'Failed to complete booking. Please try again.'}
+                    </div>
+                `);
+                bookBtn.prop('disabled', false).html('<i class="bi bi-bookmark-plus"></i> Book Now');
+            }
+        });
+    }
+    
+    // Add real-time price calculation when dates change
+    $('#check_in, #check_out').change(function() {
+        updatePriceDisplay();
+    });
+    
+    // Update price display when booking type changes
+    $('input[name="booking_type"]').change(function() {
+        updatePriceDisplay();
+    });
+    
+    function updatePriceDisplay() {
+        const checkIn = new Date($('#check_in').val());
+        const checkOut = new Date($('#check_out').val());
+        const bookingType = $('input[name="booking_type"]:checked').val();
+        
+        if (checkIn && checkOut && checkOut > checkIn) {
+            if (bookingType === 'monthly') {
+                const months = Math.ceil((checkOut - checkIn) / (30 * 24 * 60 * 60 * 1000));
+                $('#price-estimate').html(`Estimated: ${months} month(s) at monthly rate`);
+            } else {
+                const nights = Math.ceil((checkOut - checkIn) / (24 * 60 * 60 * 1000));
+                $('#price-estimate').html(`Estimated: ${nights} night(s) at daily rate`);
+            }
+        }   
+    }
+});
+</script>
+{% endblock %}

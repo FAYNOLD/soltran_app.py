@@ -1,0 +1,488 @@
+{% extends "base.html" %}
+
+{% block title %}Solomon Transit - Student Accommodations{% endblock %}
+
+{% block styles %}
+<style>
+    .hero-section {
+        background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
+                    url('{{ url_for("static", filename="img/background.jpg") }}') no-repeat center center;
+        background-size: cover;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding: 2rem 0;
+    }
+    
+    .auth-container {
+        background: rgba(255, 255, 255, 0.2);  /* More transparent background */
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 2.5rem;
+        max-width: 500px;
+        margin: 0 auto;
+        color: white;  /* White text for better contrast */
+    }
+    
+    .auth-tabs .nav-link {
+        color: white;
+        font-weight: 500;
+        padding: 0.75rem 1.5rem;
+        border: none;
+        background: transparent;
+    }
+    
+    .auth-tabs .nav-link.active {
+        color: white;
+        font-weight: 600;
+        border-bottom: 3px solid white;
+        background: transparent;
+    }
+    
+    .auth-tabs .nav-item {
+        margin: 0 0.5rem;
+    }
+    
+    .form-label {
+        font-weight: 500;
+        color: white;
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-control {
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        transition: all 0.3s;
+    }
+    
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.6);
+    }
+    
+    .form-control:focus {
+        border-color: white;
+        box-shadow: 0 0 0 0.25rem rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .btn-auth {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: white;
+        font-weight: 600;
+        padding: 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 8px;
+        transition: all 0.3s;
+        width: 100%;
+    }
+    
+    .btn-auth:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+    }
+    
+    .auth-message {
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.7);
+        margin-top: 0.5rem;
+    }
+    
+    .invalid-feedback {
+        color: #ffcccc;
+        font-size: 0.85rem;
+    }
+    
+    .text-muted {
+        color: rgba(255, 255, 255, 0.7) !important;
+    }
+    
+    .form-check-label {
+        color: white;
+    }
+    
+    /* Keep the rest of your existing styles */
+    .feature-card {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(5px);
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+    
+    .feature-icon {
+        font-size: 2.5rem;
+        color: #ca0e63;
+        margin-bottom: 15px;
+    }
+    
+    .spinner-border {
+        vertical-align: middle;
+        margin-right: 5px;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .animate-fade-in {
+        animation: fadeInUp 0.6s ease forwards;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section with Login/Register -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="auth-container animate-fade-in">
+                    <h1 class="text-center mb-4" style="color: white;">Solomon Transit</h1>
+                    <p class="text-center mb-4" style="color: rgba(255, 255, 255, 0.8);">Premium Student Accommodations</p>
+                    
+                    <ul class="nav nav-tabs auth-tabs mb-4 justify-content-center" id="authTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="login-tab" data-bs-toggle="tab" data-bs-target="#login" type="button" role="tab">Login</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="register-tab" data-bs-toggle="tab" data-bs-target="#register" type="button" role="tab">Register</button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content" id="authTabsContent">
+                        <!-- Login Form -->
+                        <div class="tab-pane fade show active" id="login" role="tabpanel">
+                            <form method="POST" action="{{ url_for('login') }}">
+                                <div class="mb-3">
+                                    <label for="login-email" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="login-email" name="email" required placeholder="Enter your email">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="login-password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="login-password" name="password" required placeholder="Enter your password">
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="remember">
+                                        <label class="form-check-label" for="remember">Remember me</label>
+                                    </div>
+                                    <a href="#" style="color: rgba(255, 255, 255, 0.8); font-size: 0.9rem;">Forgot password?</a>
+                                </div>
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-auth">Login</button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Register Form -->
+                        <div class="tab-pane fade" id="register" role="tabpanel">
+                            <form method="POST" action="{{ url_for('register') }}" id="register-form">
+                                <div class="mb-3">
+                                    <label for="register-name" class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" id="register-name" name="name" 
+                                           placeholder="Faynold Kabolo" required minlength="3">
+                                    <div class="auth-message">Your full name (minimum 3 characters)</div>
+                                    <div class="invalid-feedback">Please provide your full name</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="register-email" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="register-email" name="email" 
+                                           placeholder="faynold2023@gmail.com" required
+                                           pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$">
+                                    <div class="auth-message">We'll use this for account communication</div>
+                                    <div class="invalid-feedback">Please provide a valid email address</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="register-password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="register-password" name="password" 
+                                           placeholder="Create a strong password" required minlength="8">
+                                    <div class="auth-message">Minimum 8 characters. Include numbers and special characters</div>
+                                    <div class="invalid-feedback">Password must be at least 8 characters</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="register-phone" class="form-label">Phone Number</label>
+                                    <input type="tel" class="form-control" id="register-phone" name="phone" 
+                                           placeholder="2925834" required pattern="[0-9]{7,15}">
+                                    <div class="auth-message">Your phone number (digits only, 7-15 characters)</div>
+                                    <div class="invalid-feedback">Please provide a valid phone number</div>
+                                </div>
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-auth">Register</button>
+                                </div>
+                            </form>
+                            <div id="register-message" class="mt-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Keep the rest of your existing content -->
+<!-- Features Section -->
+<section class="features py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">We Provide</h2>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="feature-card text-center p-4 h-100">
+                    <div class="feature-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <h3>Shared Units</h3>
+                    <p>Affordable shared accommodations for students looking to save on costs.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="feature-card text-center p-4 h-100">
+                    <div class="feature-icon">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <h3>Single Units</h3>
+                    <p>Private rooms for students who prefer their own space and privacy.</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="feature-card text-center p-4 h-100">
+                    <div class="feature-icon">
+                        <i class="bi bi-heart-fill"></i>
+                    </div>
+                    <h3>Married Units</h3>
+                    <p>Comfortable accommodations designed for married student couples.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if 'loggedin' in session %}
+<!-- Booking Section (shown only when logged in) -->
+<section class="booking-section py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="booking-container">
+                    <h2 class="text-center mb-4">Book Your Stay</h2>
+                    <form id="booking-form" class="needs-validation" novalidate>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="check_out" class="form-label">Check-out Date</label>
+                                <input type="date" class="form-control" id="check_out" required>
+                                <div class="invalid-feedback">Please select a check-out date</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="room_type" class="form-label">Room Type</label>
+                                <select class="form-select" id="room_type" required>
+                                    <option value="" selected disabled>Select room type</option>
+                                    <option value="Shared Room">Shared Room</option>
+                                    <option value="Self-contained Unit">Self-contained Unit</option>
+                                    <option value="Single Room">Single Room</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a room type</div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="button" class="btn btn-primary btn-lg" id="check-availability">
+                                <i class="bi bi-search"></i> Check Availability
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div id="availability-results" class="mt-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<!-- Keep your existing scripts -->
+<script>
+// Update the registration form handler
+$(document).ready(function() {
+    // Add animation delays
+    $('.auth-container > *').each(function(i) {
+        $(this).css('animation-delay', `${i * 0.1}s`);
+    });
+
+    // Handle registration form submission
+    $('#register-form').on('submit', function(e) {
+        e.preventDefault();
+        const form = this;
+        const submitBtn = $(this).find('button[type="submit"]');
+        
+        if (!form.checkValidity()) {
+            form.classList.add('was-validated');
+            return;
+        }
+
+        // Disable button during submission
+        submitBtn.prop('disabled', true).html(`
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            Registering...
+        `);
+
+        const formData = {
+            name: $('#register-name').val().trim(),
+            email: $('#register-email').val().trim().toLowerCase(),
+            password: $('#register-password').val(),
+            phone: $('#register-phone').val().trim()
+        };
+
+        $.ajax({
+            url: $(form).attr('action'),
+            type: 'POST',
+            data: formData,
+            success: function(response) {
+                if (response.redirect) {
+                    window.location.href = response.redirect;
+                } else {
+                    $('#register-message').html(`
+                        <div class="alert alert-success">
+                            ${response.success}
+                        </div>
+                    `);
+                    form.reset();
+                    form.classList.remove('was-validated');
+                }
+            },
+            error: function(xhr) {
+                let errorMsg = 'Registration failed. Please try again.';
+                if (xhr.responseJSON && xhr.responseJSON.error) {
+                    errorMsg = xhr.responseJSON.error;
+                }
+                $('#register-message').html(`
+                    <div class="alert alert-danger">
+                        ${errorMsg}
+                    </div>
+                `);
+            },
+            complete: function() {
+                submitBtn.prop('disabled', false).text('Register');
+            }
+        });
+    });
+});
+$(document).ready(function() {
+    // Form validation
+    $('#booking-form').on('submit', function(e) {
+        e.preventDefault();
+    });
+    
+    $('#check-availability').click(function() {
+        const form = $('#booking-form')[0];
+        if (!form.checkValidity()) {
+            form.classList.add('was-validated');
+            return;
+        }
+        
+        const formData = {
+            check_out: $('#check_out').val(),
+            room_type: $('#room_type').val()
+        };
+        
+        $.ajax({
+            url: '/check_availability',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            success: function(data) {
+                let html = '<h4 class="mb-3">Available Rooms</h4>';
+                if(data.length > 0) {
+                    html += '<div class="list-group">';
+                    data.forEach(room => {
+                        html += `
+                        <div class="list-group-item room-card mb-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="mb-1">Room ${room.room_number} - ${room.room_type}</h5>
+                                    <small class="text-muted">
+                                        <i class="bi bi-people"></i> Capacity: ${room.capacity} | 
+                                        <i class="bi bi-cash"></i> $${room.price}/night
+                                    </small>
+                                </div>
+                                <button class="btn btn-primary btn-book" data-room="${room.room_id}">
+                                    <i class="bi bi-bookmark-plus"></i> Book Now
+                                </button>
+                            </div>
+                        </div>`;
+                    });
+                    html += '</div>';
+                } else {
+                    html += '<div class="alert alert-info">No rooms available for selected dates</div>';
+                }
+                $('#availability-results').html(html);
+                
+                // Handle book now button click
+                $('.btn-book').click(function() {
+                    const roomId = $(this).data('room');
+                    bookRoom(roomId);
+                });
+            },
+            error: function(xhr) {
+                $('#availability-results').html(`
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i> 
+                        ${xhr.responseJSON?.error || 'Failed to check availability'}
+                    </div>
+                `);
+            }
+        });
+    });
+    
+    function bookRoom(roomId) {
+        const formData = {
+            room_id: roomId,
+            check_out: $('#check_out').val()
+        };
+        
+        $.ajax({
+            url: '/book',
+            type: 'POST',
+            data: formData,
+            success: function(response) {
+                if (response.redirect) {
+                    window.location.href = response.redirect;
+                } else {
+                    $('#availability-results').prepend(`
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i> ${response.success}
+                        </div>
+                    `);
+                }
+            },
+            error: function(xhr) {
+                $('#availability-results').prepend(`
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i> 
+                        ${xhr.responseJSON?.error || 'Failed to book room'}
+                    </div>
+                `);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Payment{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="card-title mb-0">
+                        <i class="bi bi-credit-card"></i> Complete Payment
+                    </h3>
+                </div>
+                <div class="card-body">
+                    {% if booking %}
+                    <div class="mb-4">
+                        <h4>Booking Summary</h4>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">
+                                <strong>Room:</strong> {{ booking.room_number }} ({{ booking.room_type }})
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Check-in:</strong> {{ booking.check_in.strftime('%Y-%m-%d') }}
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Check-out:</strong> {{ booking.check_out.strftime('%Y-%m-%d') }}
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Nights:</strong> {{ booking.nights }}
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Booking Type:</strong> {{ booking.booking_type|title }}
+                            </li>
+                            <li class="list-group-item">
+                                <strong>Total Amount:</strong> ${{ "%.2f"|format(booking.amount) }}
+                                {% if booking.booking_type == 'monthly' %}
+                                    (Monthly Rate)
+                                {% else %}
+                                    ({{ booking.nights }} nights)
+                                {% endif %}
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="mb-4">
+    <h5 class="mb-3">Payment Method</h5>
+    
+    <div class="payment-options">
+        <div class="form-check payment-option mb-3">
+            <input class="form-check-input" type="radio" name="payment_method" id="cash" value="cash">
+            <label class="form-check-label w-100" for="cash">
+                <div class="d-flex align-items-center">
+                    <span class="payment-icon me-3">💵</span>
+                    <div>
+                        <h6 class="mb-1">Cash Payment</h6>
+                        <small class="text-muted">Pay in person at our office</small>
+                    </div>
+                </div>
+            </label>
+        </div>
+        
+        <div class="form-check payment-option mb-3">
+            <input class="form-check-input" type="radio" name="payment_method" id="mpaisa" value="mpaisa">
+            <label class="form-check-label w-100" for="mpaisa">
+                <div class="d-flex align-items-center">
+                    <span class="payment-icon me-3">📱</span>
+                    <div>
+                        <h6 class="mb-1">M-Paisa</h6>
+                        <small class="text-muted">Pay via M-Paisa mobile money</small>
+                        <div class="mt-1 mpaisa-details d-none">
+                            <small class="text-primary">Send payment to: <strong>677-12345</strong></small><br>
+                            <small class="text-primary">Reference: <strong>Booking #{{ booking.booking_id }}</strong></small>
+                        </div>
+                    </div>
+                </div>
+            </label>
+        </div>
+        
+        <div class="form-check payment-option mb-3">
+            <input class="form-check-input" type="radio" name="payment_method" id="bank_transfer" value="bank_transfer">
+            <label class="form-check-label w-100" for="bank_transfer">
+                <div class="d-flex align-items-center">
+                    <span class="payment-icon me-3">🏦</span>
+                    <div>
+                        <h6 class="mb-1">Bank Transfer</h6>
+                        <small class="text-muted">Transfer funds directly to our bank account</small>
+                        <div class="mt-1 bank-details d-none">
+                            <small class="text-primary">Bank: <strong>Solomon Commercial Bank</strong></small><br>
+                            <small class="text-primary">Account: <strong>1234567890</strong></small><br>
+                            <small class="text-primary">Reference: <strong>Booking #{{ booking.booking_id }}</strong></small>
+                        </div>
+                    </div>
+                </div>
+            </label>
+        </div>
+    </div>
+</div>
+                        
+                        <!-- Upload Receipt Section -->
+                        <div class="mb-4" id="receiptUploadSection">
+                            <h5 class="mb-3">Upload Payment Receipt</h5>
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> 
+                                Receipt upload is required for all payment methods for verification purposes.
+                            </div>
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="receipt" class="form-label">Select receipt image</label>
+                                        <input class="form-control" type="file" id="receipt" name="receipt" accept="image/*,.pdf" required>
+                                        <div class="form-text">
+                                            Upload a clear image of your payment receipt (JPG, PNG, PDF). Max file size: 16MB.
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="receiptPreview" class="text-center mt-3 d-none">
+                                        <img src="" class="img-fluid rounded" style="max-height: 200px;" alt="Receipt preview">
+                                        <div class="mt-2">
+                                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearReceiptPreview()">
+                                                <i class="bi bi-trash"></i> Remove
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Confirm Payment
+                            </button>
+                        </div>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i> 
+                        Booking information not found. Please try again.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // Preview receipt image before upload
+    $('#receipt').change(function() {
+        const file = this.files[0];
+        if (file) {
+            // Check file size (max 16MB)
+            if (file.size > 16 * 1024 * 1024) {
+                alert('File size must be less than 16MB');
+                $(this).val('');
+                return;
+            }
+            
+            // Check file type
+            const validTypes = ['image/jpeg', 'image/png', 'image/jpg', 'application/pdf'];
+            if (!validTypes.includes(file.type)) {
+                alert('Please select a valid image file (JPG, PNG) or PDF');
+                $(this).val('');
+                return;
+            }
+            
+            if (file.type.includes('image')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    $('#receiptPreview img').attr('src', e.target.result);
+                    $('#receiptPreview').removeClass('d-none');
+                }
+                reader.readAsDataURL(file);
+            } else {
+                // For PDF files, show a placeholder
+                $('#receiptPreview img').attr('src', '/static/images/pdf-icon.png');
+                $('#receiptPreview').removeClass('d-none');
+            }
+        }
+    });
+});
+// Show payment details when method is selected
+$('input[name="payment_method"]').change(function() {
+    // Hide all details first
+    $('.mpaisa-details, .bank-details').addClass('d-none');
+    
+    // Show details for selected method
+    if ($(this).val() === 'mpaisa') {
+        $('.mpaisa-details').removeClass('d-none');
+    } else if ($(this).val() === 'bank_transfer') {
+        $('.bank-details').removeClass('d-none');
+    }
+    
+    // Highlight selected option
+    $('.payment-option').removeClass('selected');
+    $(this).closest('.payment-option').addClass('selected');
+});
+
+function clearReceiptPreview() {
+    $('#receipt').val('');
+    $('#receiptPreview').addClass('d-none');
+}
+</script>
+{% endblock %}
